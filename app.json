@@ -1,18 +1,24 @@
 {
   "expo": {
-    "name": "MySchedule",
-    "slug": "my-schedule",
+    "name": "Check Me",
+    "slug": "check-me",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "myschedule",
+    "icon": "./assets/images/check-me-logo.png",
+    "scheme": "checkme",
     "userInterfaceStyle": "automatic",
     "android": {
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#fdf7f2",
+        "foregroundImage": "./assets/images/check-me-logo.png"
+      }
     },
+    "ios": { "icon": "./assets/images/check-me-logo.png" },
     "web": { "output": "server" },
     "plugins": [
       "expo-router",
-      ["expo-splash-screen", { "backgroundColor": "#fdf7f2" }]
+      ["expo-splash-screen", { "backgroundColor": "#fdf7f2", "image": "./assets/images/check-me-logo.png", "imageWidth": 220 }]
     ],
     "experiments": {
       "typedRoutes": true,
