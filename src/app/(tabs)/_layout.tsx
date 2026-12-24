@@ -1,5 +1,39 @@
 import { Tabs } from 'expo-router';
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../theme/tokens';
-export default function TabLayout(){const insets=useSafeAreaInsets();const bottom=Math.max(insets.bottom,10);return <Tabs screenOptions={{headerShown:false,tabBarActiveTintColor:colors.primary,tabBarInactiveTintColor:colors.muted,tabBarStyle:{height:64+bottom,paddingTop:5,paddingBottom:bottom,backgroundColor:colors.surface,borderTopColor:colors.border,overflow:'visible'},tabBarLabelStyle:{fontSize:11,fontWeight:'600'}}}><Tabs.Screen name="index" options={{title:'Home',tabBarIcon:({color})=><Text style={{color}}>⌂</Text>}}/><Tabs.Screen name="schedules" options={{title:'Schedules',tabBarIcon:({color})=><Text style={{color}}>▤</Text>}}/><Tabs.Screen name="create" options={{title:'',tabBarIcon:()=>null,tabBarButton:({onPress,accessibilityState})=><Pressable onPress={onPress} accessibilityState={accessibilityState} style={{flex:1,alignItems:'center',justifyContent:'center',overflow:'visible'}}><Text style={{backgroundColor:colors.primary,color:'white',fontSize:29,width:54,height:54,lineHeight:54,textAlign:'center',borderRadius:27,overflow:'hidden',transform:[{translateY:-13}]}}>＋</Text></Pressable>}}/><Tabs.Screen name="history" options={{title:'History',tabBarIcon:({color})=><Text style={{color}}>◷</Text>}}/><Tabs.Screen name="settings" options={{title:'Settings',tabBarIcon:({color})=><Text style={{color}}>⚙</Text>}}/></Tabs>;}
+
+export default function TabLayout() {
+  const insets = useSafeAreaInsets();
+  const bottom = Math.max(insets.bottom, 10);
+
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.muted,
+        tabBarStyle: {
+          height: 76 + bottom,
+          paddingTop: 6,
+          paddingBottom: bottom,
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+        },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: '700', marginTop: 2 },
+        tabBarIconStyle: { marginTop: 1 },
+      }}>
+      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 25, lineHeight: 30 }}>⌂</Text> }} />
+      <Tabs.Screen name="schedules" options={{ title: 'Schedules', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 24, lineHeight: 30 }}>▤</Text> }} />
+      <Tabs.Screen
+        name="create"
+        options={{
+          title: 'Create',
+          tabBarIcon: () => <Text style={{ backgroundColor: colors.primary, color: colors.white, fontSize: 27, width: 48, height: 48, lineHeight: 48, textAlign: 'center', borderRadius: 24, overflow: 'hidden' }}>＋</Text>,
+        }}
+      />
+      <Tabs.Screen name="history" options={{ title: 'History', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 24, lineHeight: 30 }}>◷</Text> }} />
+      <Tabs.Screen name="settings" options={{ title: 'Settings', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 24, lineHeight: 30 }}>⚙</Text> }} />
+    </Tabs>
+  );
+}
