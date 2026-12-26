@@ -25,13 +25,7 @@ export default function TabLayout() {
       }}>
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 25, lineHeight: 30 }}>⌂</Text> }} />
       <Tabs.Screen name="schedules" options={{ title: 'Schedules', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 24, lineHeight: 30 }}>▤</Text> }} />
-      <Tabs.Screen
-        name="create"
-        options={{
-          title: 'Create',
-          tabBarIcon: () => <Text style={{ backgroundColor: colors.primary, color: colors.white, fontSize: 27, width: 48, height: 48, lineHeight: 48, textAlign: 'center', borderRadius: 24, overflow: 'hidden' }}>＋</Text>,
-        }}
-      />
+      <Tabs.Screen name="create" options={{ href: null }} />
       <Tabs.Screen name="history" options={{ title: 'History', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 24, lineHeight: 30 }}>◷</Text> }} />
       <Tabs.Screen name="settings" options={{ title: 'Settings', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 24, lineHeight: 30 }}>⚙</Text> }} />
     </Tabs>

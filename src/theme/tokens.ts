@@ -1,11 +1,11 @@
 export const colors = {
-  background: '#ffffff',
-  surface: '#ffffff',
-  border: '#f0d6cc',
-  primary: '#d94f26',
-  text: '#111111',
-  muted: '#51443f',
-  pill: '#fbe3db',
+  background: '#fbf6f0',
+  surface: '#fffdfa',
+  border: '#efd9ce',
+  primary: '#df5129',
+  text: '#171514',
+  muted: '#76645b',
+  pill: '#f8e9e0',
   dark: '#111111',
   white: '#ffffff',
 } as const;
