@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { Card, Header, Row, Toggle } from '../../components/ui';
+import { Card, Header, Toggle } from '../../components/ui';
 import { ScreenScrollView } from '../../components/ScreenScrollView';
 import { useSettings } from '../../hooks/useSettings';
 import { colors } from '../../theme/tokens';

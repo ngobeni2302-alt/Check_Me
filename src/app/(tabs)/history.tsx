@@ -1,3 +1,5 @@
+import { useCallback } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { ScreenScrollView } from '../../components/ScreenScrollView';
 import { useSchedules } from '../../hooks/useSchedules';
@@ -6,7 +8,8 @@ import { Card, Header, Progress } from '../../components/ui';
 import { colors } from '../../theme/tokens';
 
 export default function History() {
-  const { schedules } = useSchedules();
+  const { schedules, refresh } = useSchedules();
+  useFocusEffect(useCallback(() => { void refresh(); }, [refresh]));
   const { tasks, completed } = useHistory(schedules);
   const total = tasks.length || completed;
   const progress = total ? Math.round((completed / total) * 100) : 0;

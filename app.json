@@ -18,6 +18,7 @@
     "web": { "output": "server" },
     "plugins": [
       "expo-router",
+      "expo-notifications",
       ["expo-splash-screen", { "backgroundColor": "#ffffff", "image": "./assets/images/check-me-logo.png", "imageWidth": 220 }]
     ],
     "experiments": {

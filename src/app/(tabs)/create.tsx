@@ -1,11 +1,46 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { Link, router } from 'expo-router';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput } from 'react-native';
 import { ScreenScrollView } from '../../components/ScreenScrollView';
+import { Button, Card, Header } from '../../components/ui';
 import { useSchedules } from '../../hooks/useSchedules';
-import { Button, Card, Header, Toggle } from '../../components/ui';
 import { colors, radius } from '../../theme/tokens';
-import { weekdayNames } from '../../utils/schedule';
 import type { Schedule } from '../../types';
-export default function Create(){const {save}=useSchedules();const [name,setName]=useState('');const [task,setTask]=useState('');const [time,setTime]=useState('09:00');const [duration,setDuration]=useState('30');const [days,setDays]=useState([1,2,3,4,5]);const [reminders,setReminders]=useState(true);const toggle=(day:number)=>setDays(v=>v.includes(day)?v.filter(d=>d!==day):[...v,day].sort());const create=async()=>{if(!name.trim()||!task.trim())return;const value:Schedule={id:Date.now().toString(),name:name.trim(),weekdays:days,tasks:[{id:'task-'+Date.now(),title:task.trim(),time,duration:Number(duration)||30,enabled:true}],active:true};await save(value);router.replace('/(tabs)/schedules' as never);};return <ScreenScrollView style={s.page}><Header subtitle="Start with an idea or build it yourself" title="Create"/><Link href={"/voice-note" as never} style={s.ai}>◉  Brain dump with AI  ›</Link><Link href={"/scan-timetable" as never} style={s.scan}>▦  Scan a timetable  ›</Link><Text style={s.heading}>Manual schedule</Text><Card><TextInput value={name} onChangeText={setName} placeholder="Schedule name" style={s.input}/><Text style={s.label}>Repeat on</Text><View style={s.days}>{weekdayNames.map((day,i)=><Text key={i} onPress={()=>toggle(i)} style={[s.day,days.includes(i)&&s.selected]}>{day}</Text>)}</View><TextInput value={task} onChangeText={setTask} placeholder="First task" style={s.input}/><View style={s.fields}><TextInput value={time} onChangeText={setTime} placeholder="09:00" style={[s.input,s.field]}/><TextInput value={duration} onChangeText={setDuration} keyboardType="number-pad" placeholder="Minutes" style={[s.input,s.field]}/></View><View style={s.reminder}><Text style={s.label}>Reminders</Text><Toggle value={reminders} onChange={setReminders}/></View><Button title="Create schedule" onPress={()=>void create()}/></Card></ScreenScrollView>}
-const s=StyleSheet.create({page:{padding:22,gap:12,paddingBottom:30},ai:{backgroundColor:colors.dark,color:'white',fontWeight:'700',padding:18,borderRadius:18,overflow:'hidden'},scan:{backgroundColor:colors.pill,color:colors.text,fontWeight:'700',padding:18,borderRadius:18,overflow:'hidden'},heading:{fontSize:20,fontWeight:'800',color:colors.text,marginTop:10},input:{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:radius.md,padding:13,color:colors.text,fontSize:15},label:{fontWeight:'700',color:colors.text},days:{flexDirection:'row',justifyContent:'space-between'},day:{width:37,height:37,borderRadius:20,textAlign:'center',textAlignVertical:'center',backgroundColor:colors.pill,color:colors.muted,fontWeight:'700',overflow:'hidden'},selected:{backgroundColor:colors.primary,color:'white'},fields:{flexDirection:'row',gap:10},field:{flex:1},reminder:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}});
+
+export default function CreateSchedule() {
+  const { save } = useSchedules();
+  const [name, setName] = useState('');
+  const [error, setError] = useState('');
+
+  const create = async () => {
+    const cleanName = name.trim();
+    if (!cleanName) { setError('Give this schedule a name first.'); return; }
+    const schedule: Schedule = {
+      id: `schedule-${Date.now()}`,
+      name: cleanName,
+      weekdays: [],
+      tasks: [],
+      active: true,
+    };
+    await save(schedule);
+    router.replace({ pathname: '/task', params: { scheduleId: schedule.id } } as never);
+  };
+
+  return <ScreenScrollView style={s.page}>
+    <Header title="New schedule" subtitle="Create a folder for tasks that belong together." />
+    <Card style={s.card}>
+      <Text style={s.label}>SCHEDULE NAME</Text>
+      <TextInput value={name} onChangeText={value => { setName(value); setError(''); }} placeholder="For example, School" placeholderTextColor={colors.muted} style={s.input} returnKeyType="done" onSubmitEditing={() => void create()} />
+      {error ? <Text style={s.error}>{error}</Text> : null}
+      <Button title="Create schedule" onPress={() => void create()} />
+    </Card>
+  </ScreenScrollView>;
+}
+
+const s = StyleSheet.create({
+  page: { padding: 22, gap: 12 },
+  card: { padding: 18, gap: 12 },
+  label: { color: colors.muted, fontSize: 12, fontWeight: '800', letterSpacing: 1 },
+  input: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: 14, color: colors.text, fontSize: 16 },
+  error: { color: '#b3261e', fontSize: 13 },
+});
