@@ -1,8 +1,79 @@
-import { useState } from 'react';
+import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import { router } from 'expo-router';
-import { StyleSheet, Text } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Card, Header } from '../components/ui';
-import { colors } from '../theme/tokens';
-export default function VoiceNote(){const [recording,setRecording]=useState(false);const [ready,setReady]=useState(false);return <SafeAreaView edges={['top','bottom']} style={s.page}><Header subtitle="Up to 2 minutes" title="Voice note"/><Card style={s.card}><Text style={s.mic}>◉</Text><Text style={s.white}>{ready?'Recording ready to preview':'Tell us what your schedule looks like'}</Text><Text style={s.hint}>Audio recording needs the Expo audio module.</Text>{ready&&<Text style={s.play}>▶  Preview recording</Text>}<Button title={recording?'Stop recording':'Start recording'} onPress={()=>{setRecording(v=>!v);setReady(!recording)}}/></Card>{ready&&<Button title="Create schedule from recording" onPress={()=>router.replace('/(tabs)/create' as never)}/>}</SafeAreaView>}
-const s=StyleSheet.create({page:{flex:1,padding:22,gap:18},card:{backgroundColor:colors.dark,borderColor:colors.dark,alignItems:'center',paddingVertical:34},mic:{fontSize:52,color:colors.primary},white:{fontSize:18,fontWeight:'700',textAlign:'center',color:'white'},hint:{fontSize:13,color:'#c9c0b7',textAlign:'center'},play:{color:'white',padding:8}});
+import { Card, Header } from '../components/ui';
+import { draftService } from '../services/draftService';
+import { colors, radius } from '../theme/tokens';
+import { makeScheduleDraft } from '../utils/draftParser';
+
+export default function VoiceNote() {
+  const [listening, setListening] = useState(false);
+  const [transcript, setTranscript] = useState('');
+  const [error, setError] = useState('');
+
+  useSpeechRecognitionEvent('start', () => { setListening(true); setError(''); });
+  useSpeechRecognitionEvent('end', () => setListening(false));
+  useSpeechRecognitionEvent('result', event => {
+    const recognized = event.results[0]?.transcript?.trim();
+    if (recognized) setTranscript(recognized);
+  });
+  useSpeechRecognitionEvent('error', event => {
+    setListening(false);
+    setError(event.error === 'no-speech' ? 'I didn’t catch anything. Try again and speak clearly.' : event.message || 'Speech recognition stopped. Please try again.');
+  });
+
+  const startListening = async () => {
+    setError('');
+    setTranscript('');
+    try {
+      const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+      if (!permission.granted) { setError('Allow microphone and speech recognition access to use Voice Note.'); return; }
+      ExpoSpeechRecognitionModule.start({ lang: 'en-ZA', interimResults: true, continuous: true });
+    } catch {
+      setError('Speech recognition is unavailable on this device. Try using the development build.');
+    }
+  };
+
+  const reviewDraft = () => {
+    if (!transcript.trim()) { setError('Record a voice note before reviewing a draft.'); return; }
+    draftService.set(makeScheduleDraft(transcript, 'voice'));
+    router.push('/review-draft' as never);
+  };
+
+  return <SafeAreaView edges={['top', 'bottom']} style={s.page}>
+    <Header subtitle="Say your schedule naturally. We’ll turn it into a draft you can edit." title="Voice note" />
+    <Card style={s.card}>
+      <Text style={s.mic}>{listening ? '◉' : '○'}</Text>
+      <Text style={s.status}>{listening ? 'Listening…' : transcript ? 'Voice note captured' : 'Ready when you are'}</Text>
+      <Text style={s.hint}>For example: “Study maths every Monday at 4 pm.”</Text>
+      <ScrollView style={s.transcriptBox} contentContainerStyle={s.transcriptContent}>
+        <Text style={transcript ? s.transcript : s.placeholder}>{transcript || 'Your words will appear here.'}</Text>
+      </ScrollView>
+      {error ? <Text style={s.error}>{error}</Text> : null}
+      <Pressable style={[s.button, listening && s.stopButton]} onPress={() => listening ? ExpoSpeechRecognitionModule.stop() : void startListening()}>
+        <Text style={s.buttonText}>{listening ? 'Stop listening' : transcript ? 'Record again' : 'Start listening'}</Text>
+      </Pressable>
+    </Card>
+    {transcript && !listening ? <Pressable style={s.createButton} onPress={reviewDraft}><Text style={s.createText}>Review schedule draft</Text></Pressable> : null}
+  </SafeAreaView>;
+}
+
+const s = StyleSheet.create({
+  page: { flex: 1, padding: 22, gap: 14, backgroundColor: colors.background },
+  card: { flex: 1, alignItems: 'center', padding: 20, gap: 12 },
+  mic: { color: colors.primary, fontSize: 52, lineHeight: 60 },
+  status: { color: colors.text, fontSize: 18, fontWeight: '800', textAlign: 'center' },
+  hint: { color: colors.muted, fontSize: 13, textAlign: 'center', lineHeight: 19 },
+  transcriptBox: { alignSelf: 'stretch', flex: 1, minHeight: 140, borderRadius: radius.md, backgroundColor: colors.pill, marginTop: 8 },
+  transcriptContent: { padding: 14 },
+  transcript: { color: colors.text, fontSize: 15, lineHeight: 22 },
+  placeholder: { color: colors.muted, fontSize: 14, lineHeight: 21 },
+  error: { color: '#b3261e', fontSize: 13, lineHeight: 18, alignSelf: 'stretch' },
+  button: { backgroundColor: colors.primary, borderRadius: radius.pill, paddingVertical: 15, paddingHorizontal: 22, alignSelf: 'stretch', alignItems: 'center' },
+  stopButton: { backgroundColor: colors.dark },
+  buttonText: { color: colors.white, fontSize: 15, fontWeight: '800' },
+  createButton: { backgroundColor: colors.dark, borderRadius: radius.pill, padding: 15, alignItems: 'center' },
+  createText: { color: colors.white, fontWeight: '800', fontSize: 15 },
+});

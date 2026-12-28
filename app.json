@@ -14,12 +14,38 @@
         "foregroundImage": "./assets/images/check-me-logo.png"
       }
     },
-    "ios": { "icon": "./assets/images/check-me-logo.png" },
-    "web": { "output": "server" },
+    "ios": {
+      "icon": "./assets/images/check-me-logo.png"
+    },
+    "web": {
+      "output": "server"
+    },
     "plugins": [
       "expo-router",
       "expo-notifications",
-      ["expo-splash-screen", { "backgroundColor": "#ffffff", "image": "./assets/images/check-me-logo.png", "imageWidth": 220 }]
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#ffffff",
+          "image": "./assets/images/check-me-logo.png",
+          "imageWidth": 220
+        }
+      ],
+      "expo-speech-recognition",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Check Me uses your photos to read a timetable.",
+          "cameraPermission": "Check Me uses your camera to scan a timetable.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-ocr-kit",
+        {
+          "cameraPermission": "Check Me uses your camera to scan a timetable."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

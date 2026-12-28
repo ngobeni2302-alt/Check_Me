@@ -3,36 +3,25 @@ import { useState } from 'react';
 import { StyleSheet, Text, TextInput } from 'react-native';
 import { ScreenScrollView } from '../../components/ScreenScrollView';
 import { Button, Card, Header } from '../../components/ui';
-import { useSchedules } from '../../hooks/useSchedules';
 import { colors, radius } from '../../theme/tokens';
-import type { Schedule } from '../../types';
 
 export default function CreateSchedule() {
-  const { save } = useSchedules();
   const [name, setName] = useState('');
   const [error, setError] = useState('');
 
-  const create = async () => {
+  const continueToTask = () => {
     const cleanName = name.trim();
     if (!cleanName) { setError('Give this schedule a name first.'); return; }
-    const schedule: Schedule = {
-      id: `schedule-${Date.now()}`,
-      name: cleanName,
-      weekdays: [],
-      tasks: [],
-      active: true,
-    };
-    await save(schedule);
-    router.replace({ pathname: '/task', params: { scheduleId: schedule.id } } as never);
+    router.push({ pathname: '/task', params: { scheduleName: cleanName } } as never);
   };
 
   return <ScreenScrollView style={s.page}>
-    <Header title="New schedule" subtitle="Create a folder for tasks that belong together." />
+    <Header title="Create schedule" subtitle="Name your schedule first, then add its first task." />
     <Card style={s.card}>
       <Text style={s.label}>SCHEDULE NAME</Text>
-      <TextInput value={name} onChangeText={value => { setName(value); setError(''); }} placeholder="For example, School" placeholderTextColor={colors.muted} style={s.input} returnKeyType="done" onSubmitEditing={() => void create()} />
+      <TextInput value={name} onChangeText={value => { setName(value); setError(''); }} placeholder="For example, School" placeholderTextColor={colors.muted} style={s.input} returnKeyType="done" onSubmitEditing={continueToTask} />
       {error ? <Text style={s.error}>{error}</Text> : null}
-      <Button title="Create schedule" onPress={() => void create()} />
+      <Button title="Continue to task" onPress={continueToTask} />
     </Card>
   </ScreenScrollView>;
 }

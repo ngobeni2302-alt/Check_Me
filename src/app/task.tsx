@@ -13,8 +13,9 @@ const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 type Repeat = 'once' | 'daily' | 'weekly';
 
 export default function CreateTask() {
-  const { scheduleId } = useLocalSearchParams<{ scheduleId: string }>();
+  const { scheduleId, scheduleName } = useLocalSearchParams<{ scheduleId?: string; scheduleName?: string }>();
   const [schedule, setSchedule] = useState<Schedule | null>(null);
+  const [loadingSchedule, setLoadingSchedule] = useState(Boolean(scheduleId));
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(dateKey(new Date()));
   const [time, setTime] = useState('09:00');
@@ -27,6 +28,7 @@ export default function CreateTask() {
     let active = true;
     void scheduleService.list().then(items => {
       if (active) setSchedule(items.find(item => item.id === scheduleId) ?? null);
+      if (active) setLoadingSchedule(false);
     });
     return () => { active = false; };
   }, [scheduleId]);
@@ -34,7 +36,8 @@ export default function CreateTask() {
   const toggleDay = (day: number) => setDays(current => current.includes(day) ? current.filter(value => value !== day) : [...current, day].sort());
   const create = async () => {
     if (saved) { router.back(); return; }
-    if (!schedule) { setError('Create a schedule before adding tasks.'); return; }
+    const targetName = schedule?.name ?? scheduleName?.trim();
+    if (!targetName) { setError('Create a schedule before adding tasks.'); return; }
     if (!title.trim()) { setError('Enter a task name.'); return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { setError('Use a date in YYYY-MM-DD format.'); return; }
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) { setError('Enter a time in 24-hour HH:MM format.'); return; }
@@ -56,10 +59,15 @@ export default function CreateTask() {
       repeat,
       weekdays: repeat === 'weekly' ? days : [],
     };
-    await scheduleService.addTask(schedule.id, task);
+    const creatingSchedule = !schedule;
+    if (schedule) {
+      await scheduleService.addTask(schedule.id, task);
+    } else {
+      await scheduleService.save({ id: `schedule-${Date.now()}`, name: targetName, weekdays: [], tasks: [task], active: true });
+    }
     setSaved(true);
     try {
-      const reminderScheduled = await notificationService.scheduleTask(task, schedule.name);
+      const reminderScheduled = await notificationService.scheduleTask(task, targetName);
       if (!reminderScheduled) {
         setError(Platform.OS === 'web' ? 'Task saved. Local phone reminders are available in the iOS and Android app.' : 'Task saved. Allow notifications in your phone settings to receive reminders.');
         return;
@@ -68,12 +76,13 @@ export default function CreateTask() {
       setError('Task saved, but the phone could not schedule its reminder. Check notification permissions.');
       return;
     }
-    router.back();
+    if (creatingSchedule) router.replace('/(tabs)/schedules' as never);
+    else router.back();
   };
 
   return <ScreenScrollView style={s.page}>
-    <Header title="New task" subtitle={schedule ? `Add a reminder to ${schedule.name}.` : 'Choose a schedule folder first.'} />
-    {schedule ? <Card style={s.card}>
+    <Header title="New task" subtitle={schedule ? `Add a reminder to ${schedule.name}.` : scheduleName ? `Add the first task to ${scheduleName}.` : 'Choose a schedule folder first.'} />
+    {loadingSchedule ? <Card style={s.card}><Text style={s.note}>Loading schedule…</Text></Card> : schedule || scheduleName ? <Card style={s.card}>
       <Text style={s.label}>TASK NAME</Text>
       <TextInput value={title} onChangeText={value => { setTitle(value); setError(''); }} placeholder="What do you need to remember?" placeholderTextColor={colors.muted} style={s.input} />
       <Text style={s.label}>TIME</Text>
@@ -85,7 +94,7 @@ export default function CreateTask() {
       {repeat === 'once' ? <><Text style={s.label}>DATE</Text><TextInput value={date} onChangeText={value => { setDate(value); setError(''); }} placeholder="YYYY-MM-DD" placeholderTextColor={colors.muted} style={s.input} /></>
         : repeat === 'weekly' ? <><Text style={s.label}>REPEAT ON</Text><View style={s.days}>{weekDays.map((day, index) => <Pressable key={day} onPress={() => toggleDay(index)} style={[s.day, days.includes(index) && s.daySelected]}><Text style={[s.dayText, days.includes(index) && s.dayTextSelected]}>{weekdayNames[index]}</Text></Pressable>)}</View></> : null}
       {error ? <Text style={s.error}>{error}</Text> : null}
-      <Button title={saved ? 'Back to schedule' : 'Save task'} onPress={() => void create()} />
+      <Button title={saved ? 'Back to schedule' : schedule ? 'Save task' : 'Create schedule'} onPress={() => void create()} />
     </Card> : <Card style={s.card}><Text style={s.note}>Tasks belong inside a schedule. Create a schedule folder, then add a task here.</Text><Button title="Create a schedule" onPress={() => router.replace('/(tabs)/create' as never)} /></Card>}
   </ScreenScrollView>;
 }
