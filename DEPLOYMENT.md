@@ -20,14 +20,15 @@ The repository is prepared for Vercel hosting, Supabase schedule sync, and Gemin
    | `EXPO_PUBLIC_SUPABASE_URL` | Supabase project URL |
    | `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
    | `GEMINI_API_KEY` | Gemini API key from Google AI Studio; keep this server-side |
+   | `GEMINI_MODEL` | Gemini model ID; defaults to `gemini-3.5-flash-lite` |
 
 4. Deploy the project. Vercel uses [`api/index.js`](api/index.js) to serve Expo Router’s server routes and the `dist/client` output.
 
 ## 3. Configure native app builds
 
-For iOS and Android production builds, set `EXPO_PUBLIC_API_ORIGIN` to the Vercel deployment origin, for example `https://check-me.example.vercel.app`. Set it in the Expo build environment before creating the app build. Web builds can use the same origin or leave it empty to call the same-origin API.
+For iOS and Android production builds, set `EXPO_PUBLIC_API_ORIGIN` to `https://checkme-sigma.vercel.app` in the Expo build environment before creating the app build. Web builds can leave it empty to call the same-origin API.
 
-For local development, copy [`.env.example`](.env.example) to `.env.local`, add the Supabase URL and publishable key, and set `EXPO_PUBLIC_API_ORIGIN` only if the app needs to call a deployed API. `.env.local` is git-ignored. Never put `GEMINI_API_KEY` in an `EXPO_PUBLIC_` variable or an app build environment.
+For local development, copy [`.env.example`](.env.example) to `.env.local`, add the Supabase URL and publishable key, and set `EXPO_PUBLIC_API_ORIGIN` only if the app needs to call a deployed API. `.env.local` is git-ignored. Never put `GEMINI_API_KEY` or `GEMINI_MODEL` in an `EXPO_PUBLIC_` variable or an app build environment.
 
 ## 4. Verify
 

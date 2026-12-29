@@ -1,14 +1,16 @@
 import type { DraftSource, ScheduleDraft } from '../../types/draft';
 import type { Task } from '../../types';
 
-const model = 'gemini-2.5-flash';
+const defaultModel = 'gemini-3.5-flash-lite';
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export async function POST(request: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
+  const model = process.env.GEMINI_MODEL?.trim() || defaultModel;
   const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
   if (!apiKey) return Response.json({ error: 'Gemini is not configured on the server yet.' }, { status: 503 });
+  if (!/^[a-zA-Z0-9._-]+$/.test(model)) return Response.json({ error: 'GEMINI_MODEL must be a Gemini model ID.' }, { status: 500 });
   if (!supabaseUrl || !publishableKey) return Response.json({ error: 'Supabase is not configured on the server yet.' }, { status: 503 });
 
   const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
