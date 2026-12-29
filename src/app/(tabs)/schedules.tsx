@@ -69,7 +69,7 @@ export default function Schedules() {
 }
 
 const s = StyleSheet.create({
-  page: { padding: 22, gap: 15 },
+  page: { padding: 22, paddingTop: 0, gap: 15 },
   intro: { fontSize: 13, color: colors.muted, marginTop: -30, marginBottom: 5 },
   folder: { padding: 16, gap: 14 },
   folderHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
