@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ScreenScrollView } from '../../components/ScreenScrollView';
 import { useSchedules } from '../../hooks/useSchedules';
 import { Button, Card, Header, Toggle } from '../../components/ui';
@@ -10,17 +10,16 @@ import { notificationService } from '../../services/notificationService';
 
 export default function Schedules() {
   const { schedules, refresh, save, remove, removeTask } = useSchedules();
-  const [query, setQuery] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
 
   useFocusEffect(useCallback(() => { void refresh(); }, [refresh]));
-  const list = schedules.filter(item => item.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const list = schedules;
 
   return <ScreenScrollView style={s.page}>
-    <Header subtitle="Each schedule is a folder for related tasks." title="Schedules" />
+    <Header title="Schedules" />
+    <Text style={s.intro}>Each schedule is a folder for related tasks.</Text>
     <Button title="＋  New schedule" onPress={() => router.push('/(tabs)/create' as never)} />
-    <TextInput value={query} onChangeText={setQuery} placeholder="Search schedules" placeholderTextColor={colors.muted} style={s.input} />
     {list.length ? list.map(schedule => {
       const open = openId === schedule.id;
       const confirmSchedule = pendingDelete === `schedule:${schedule.id}`;
@@ -54,13 +53,13 @@ export default function Schedules() {
             : <Pressable style={s.deleteFolder} onPress={() => setPendingDelete(`schedule:${schedule.id}`)}><Text style={s.deleteText}>Delete schedule</Text></Pressable>}
         </> : null}
       </Card>;
-    }) : <Card><Text style={s.meta}>{schedules.length ? 'No schedules match your search.' : 'No schedules yet. Create a folder to start adding tasks.'}</Text></Card>}
+    }) : <Card><Text style={s.meta}>No schedules yet. Create a folder to start adding tasks.</Text></Card>}
   </ScreenScrollView>;
 }
 
 const s = StyleSheet.create({
   page: { padding: 22, gap: 15 },
-  input: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.md, padding: 13, fontSize: 15, color: colors.text },
+  intro: { fontSize: 13, color: colors.muted, marginTop: -30, marginBottom: 5 },
   folder: { padding: 16, gap: 14 },
   folderHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   folderIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.pill, alignItems: 'center', justifyContent: 'center' },

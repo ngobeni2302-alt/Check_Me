@@ -19,7 +19,7 @@ export default function Home() {
     <Text style={s.section}>QUICK ACCESS</Text>
     <View style={s.grid}>
       <ActionTile dark title="Create Schedule" subtitle="Name a folder and add its first task" icon="＋" onPress={() => router.push('/(tabs)/create' as never)}/>
-      <ActionTile accent title="Scan Timetable" subtitle="Turn a photo into an editable draft" icon="▧" onPress={() => router.push('/scan-timetable' as never)}/>
+      <ActionTile accent title="Scan Timetable" subtitle="Turn a photo into an editable draft" icon="▣" onPress={() => router.push('/scan-timetable' as never)}/>
       <ActionTile title="Voice Note" subtitle="Speak your plans, then review a draft" icon="◉" onPress={() => router.push('/voice-note' as never)}/>
       <ActionTile title="All Schedules" subtitle="Open your task folders" icon="☷" onPress={() => router.push('/(tabs)/schedules' as never)}/>
     </View>

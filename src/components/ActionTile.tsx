@@ -8,7 +8,6 @@ export function ActionTile({ title, subtitle, icon, dark = false, accent = false
     <Pressable onPress={onPress} style={[styles.tile, dark && styles.dark, accent && styles.accent]}>
       <View style={styles.topLine}>
         <Text style={[styles.icon, accent && styles.accentIcon]}>{icon}</Text>
-        <Text style={[styles.arrow, (dark || accent) && styles.lightText]}>↗</Text>
       </View>
       <View style={styles.copy}>
         <Text style={[styles.title, (dark || accent) && styles.lightText]}>{title}</Text>
@@ -25,7 +24,6 @@ const styles = StyleSheet.create({
   topLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   icon: { fontSize: 25, color: colors.primary, fontWeight: '700' },
   accentIcon: { color: colors.white },
-  arrow: { color: colors.muted, fontSize: 20 },
   copy: { gap: 6 },
   title: { color: colors.text, fontSize: 16, fontWeight: '800' },
   subtitle: { color: colors.muted, fontSize: 12, lineHeight: 17 },
