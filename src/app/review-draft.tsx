@@ -26,7 +26,7 @@ export default function ReviewDraft() {
 
   const addTask = () => setDraft(current => current ? {
     ...current,
-    tasks: [...current.tasks, { id: `draft-task-${Date.now()}`, title: '', time: '09:00', date: dateKey(new Date()), duration: 30, enabled: true, repeat: 'once', weekdays: [] }],
+    tasks: [...current.tasks, { id: `draft-task-${Date.now()}`, title: '', time: '09:00', endTime: '09:30', date: dateKey(new Date()), duration: 30, enabled: true, repeat: 'once', weekdays: [] }],
   } : current);
 
   const create = async () => {
@@ -36,6 +36,7 @@ export default function ReviewDraft() {
     if (!draft.tasks.length) { setError('Add at least one task to this schedule.'); return; }
     if (draft.tasks.some(task => !task.title.trim())) { setError('Give every task a name before creating the schedule.'); return; }
     if (draft.tasks.some(task => !/^([01]\d|2[0-3]):[0-5]\d$/.test(task.time))) { setError('Use 24-hour HH:MM format for each task time.'); return; }
+    if (draft.tasks.some(task => !/^([01]\d|2[0-3]):[0-5]\d$/.test(task.endTime ?? endTimeAfter(task.time, task.duration)) || minutes(task.endTime ?? endTimeAfter(task.time, task.duration)) <= minutes(task.time))) { setError('Each task must end after it starts. Use 24-hour HH:MM format.'); return; }
     if (draft.tasks.some(task => task.repeat === 'weekly' && !task.weekdays?.length)) { setError('Choose at least one day for each weekly task.'); return; }
 
     setSaving(true);
@@ -69,8 +70,10 @@ export default function ReviewDraft() {
       {draft.tasks.map((task, index) => <View key={task.id} style={s.taskCard}>
         <View style={s.taskHeading}><Text style={s.taskNumber}>TASK {index + 1}</Text><Pressable onPress={() => setDraft({ ...draft, tasks: draft.tasks.filter(item => item.id !== task.id) })}><Text style={s.remove}>Remove</Text></Pressable></View>
         <TextInput value={task.title} onChangeText={title => updateTask(task.id, { title })} placeholder="Task name" placeholderTextColor={colors.muted} style={s.input} />
-        <Text style={s.label}>TIME</Text>
-        <TextInput value={task.time} onChangeText={time => updateTask(task.id, { time })} placeholder="09:00" placeholderTextColor={colors.muted} style={s.input} keyboardType="numbers-and-punctuation" />
+        <Text style={s.label}>START TIME</Text>
+        <TextInput value={task.time} onChangeText={time => updateTask(task.id, { time, duration: minutes(task.endTime ?? endTimeAfter(time, task.duration)) - minutes(time) })} placeholder="09:00" placeholderTextColor={colors.muted} style={s.input} keyboardType="numbers-and-punctuation" />
+        <Text style={s.label}>END TIME</Text>
+        <TextInput value={task.endTime ?? endTimeAfter(task.time, task.duration)} onChangeText={endTime => updateTask(task.id, { endTime, duration: minutes(endTime) - minutes(task.time) })} placeholder="09:30" placeholderTextColor={colors.muted} style={s.input} keyboardType="numbers-and-punctuation" />
         <Text style={s.label}>REPEATS</Text>
         <View style={s.repeatRow}>{(['once', 'daily', 'weekly'] as const).map(repeat => <Pressable key={repeat} onPress={() => updateRepeat(task, repeat)} style={[s.repeat, (task.repeat ?? 'once') === repeat && s.repeatSelected]}><Text style={[s.repeatText, (task.repeat ?? 'once') === repeat && s.repeatTextSelected]}>{repeat === 'once' ? 'Once' : repeat === 'daily' ? 'Daily' : 'Weekly'}</Text></Pressable>)}</View>
         {task.repeat === 'once' ? <><Text style={s.label}>DATE · YYYY-MM-DD</Text><TextInput value={task.date ?? dateKey(new Date())} onChangeText={date => updateTask(task.id, { date })} placeholder="YYYY-MM-DD" placeholderTextColor={colors.muted} style={s.input} /></> : null}
@@ -114,3 +117,6 @@ const s = StyleSheet.create({
   sourceText: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   error: { color: '#b3261e', fontSize: 13, lineHeight: 18 },
 });
+
+function minutes(value: string) { const [hour, minute] = value.split(':').map(Number); return hour * 60 + minute; }
+function endTimeAfter(value: string, duration: number) { const total = (minutes(value) + duration) % (24 * 60); return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`; }

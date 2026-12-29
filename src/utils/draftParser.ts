@@ -66,12 +66,19 @@ function makeTask(title: string, time: string, context: string, id: number): Tas
     id: `draft-task-${Date.now()}-${id}`,
     title: cleanTitle,
     time,
+    endTime: endTimeAfter(time, 30),
     date: findDate(context),
     duration: 30,
     enabled: true,
     repeat,
     weekdays: repeat === 'weekly' ? (weekdays.length ? weekdays : [new Date().getDay()]) : [],
   };
+}
+
+function endTimeAfter(value: string, duration: number) {
+  const [hour, minute] = value.split(':').map(Number);
+  const total = (hour * 60 + minute + duration) % (24 * 60);
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
 export function makeScheduleDraft(text: string, source: DraftSource): ScheduleDraft {

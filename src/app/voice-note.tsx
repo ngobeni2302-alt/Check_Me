@@ -5,13 +5,14 @@ import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, Header } from '../components/ui';
 import { draftService } from '../services/draftService';
+import { aiService } from '../services/aiService';
 import { colors, radius } from '../theme/tokens';
-import { makeScheduleDraft } from '../utils/draftParser';
 
 export default function VoiceNote() {
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [error, setError] = useState('');
+  const [drafting, setDrafting] = useState(false);
 
   useSpeechRecognitionEvent('start', () => { setListening(true); setError(''); });
   useSpeechRecognitionEvent('end', () => setListening(false));
@@ -36,10 +37,18 @@ export default function VoiceNote() {
     }
   };
 
-  const reviewDraft = () => {
+  const reviewDraft = async () => {
     if (!transcript.trim()) { setError('Record a voice note before reviewing a draft.'); return; }
-    draftService.set(makeScheduleDraft(transcript, 'voice'));
-    router.push('/review-draft' as never);
+    setDrafting(true);
+    setError('');
+    try {
+      draftService.set(await aiService.createDraft({ text: transcript, source: 'voice' }));
+      router.push('/review-draft' as never);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Gemini could not create a draft. Please try again.');
+    } finally {
+      setDrafting(false);
+    }
   };
 
   return <SafeAreaView edges={['top', 'bottom']} style={s.page}>
@@ -56,7 +65,7 @@ export default function VoiceNote() {
         <Text style={s.buttonText}>{listening ? 'Stop listening' : transcript ? 'Record again' : 'Start listening'}</Text>
       </Pressable>
     </Card>
-    {transcript && !listening ? <Pressable style={s.createButton} onPress={reviewDraft}><Text style={s.createText}>Review schedule draft</Text></Pressable> : null}
+    {transcript && !listening ? <Pressable disabled={drafting} style={[s.createButton, drafting && s.disabled]} onPress={() => void reviewDraft()}><Text style={s.createText}>{drafting ? 'Creating draft…' : 'Review schedule draft'}</Text></Pressable> : null}
   </SafeAreaView>;
 }
 
@@ -76,4 +85,5 @@ const s = StyleSheet.create({
   buttonText: { color: colors.white, fontSize: 15, fontWeight: '800' },
   createButton: { backgroundColor: colors.dark, borderRadius: radius.pill, padding: 15, alignItems: 'center' },
   createText: { color: colors.white, fontWeight: '800', fontSize: 15 },
+  disabled: { opacity: 0.55 },
 });

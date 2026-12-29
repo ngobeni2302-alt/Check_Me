@@ -5,9 +5,9 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Header } from '../components/ui';
 import { draftService } from '../services/draftService';
+import { aiService } from '../services/aiService';
 import { recognizeTimetable } from '../services/ocr';
 import { colors, radius } from '../theme/tokens';
-import { makeScheduleDraft } from '../utils/draftParser';
 
 export default function ScanTimetable() {
   const [imageUri, setImageUri] = useState<string | null>(null);
@@ -21,7 +21,7 @@ export default function ScanTimetable() {
     try {
       const text = await recognizeTimetable(uri);
       if (!text.trim()) throw new Error('No timetable text was found. Try a clear, well-lit photo.');
-      draftService.set(makeScheduleDraft(text, 'scan'));
+      draftService.set(await aiService.createDraft({ text, source: 'scan' }));
       router.push('/review-draft' as never);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not read that photo. Try another image.');
